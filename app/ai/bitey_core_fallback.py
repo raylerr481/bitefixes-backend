@@ -54,8 +54,26 @@ def _active_problem(context: Dict[str, Any]) -> Dict[str, Any]:
 
 def _business_context_relevant(message: str, context: Dict[str, Any]) -> bool:
     m = _text(message)
-    markers = ("bitefix", "empresa", "servicio", "presupuesto", "cotización", "cotizacion", "ticket", "cliente", "técnico", "tecnico", "reparar", "reparación", "reparacion", "instalar", "impresora", "computadora", "ordenador", "pc", "laptop", "notebook", "celular", "móvil", "movil", "cctv", "cámara", "camara", "wifi", "red")
+    markers = ("bitefix", "empresa", "servicio", "presupuesto", "cotización", "cotizacion", "ticket", "cliente", "técnico", "tecnico", "reparar", "reparación", "reparacion", "consertar", "conserto", "instalar", "impresora", "impresoras", "impressora", "impressoras", "printer", "printers", "computadora", "computador", "ordenador", "pc", "laptop", "notebook", "celular", "móvil", "movil", "cctv", "cámara", "camara", "wifi", "red")
     return any(marker in m for marker in markers) or bool(_active_problem(context).get("active_problem"))
+
+
+def _has_printer_service(context: Dict[str, Any]) -> bool:
+    """Check only the supplied tenant service catalog; never infer availability."""
+    business = context.get("business_context") if isinstance(context.get("business_context"), dict) else {}
+    services = context.get("services") or business.get("services") or []
+    terms = ("impresora", "impressora", "printer", "printing")
+    for service in services if isinstance(services, list) else []:
+        if isinstance(service, dict):
+            searchable = " ".join(
+                str(service.get(key) or "")
+                for key in ("name", "title", "service_name", "description", "category", "slug")
+            ).casefold()
+        else:
+            searchable = str(service or "").casefold()
+        if any(term in searchable for term in terms):
+            return True
+    return False
 
 
 def _known_no_power(problem: Dict[str, Any], message: str) -> bool:
@@ -164,7 +182,7 @@ def fallback_answer(message: str, *, language: str = "es", context: Dict[str, An
     normalized_question = re.sub(r"[^a-z0-9\s]", " ", normalized_question)
     normalized_question = " ".join(normalized_question.split())
     computer_question = bool(re.match(
-        r"^(?:(?:y )?para que sirve|que es|que significa|define|explica|what is|define|o que e|para que serve)\s+(?:(?:una?|el|la)\s+)?(?:computadora|computador|ordenador|pc|computer)(?:\b|$)",
+        r"^(?:(?:y )?para que sirve|que es|que significa|define|explica|what is|what are|o que e|para que serve)\s+(?:(?:una?|el|la|um|uma|the|a|an)\s+)?(?:computadora|computador|ordenador|pc|computer)(?:\b|$)",
         normalized_question,
     ))
     if computer_question:
@@ -180,19 +198,32 @@ def fallback_answer(message: str, *, language: str = "es", context: Dict[str, An
     # is unavailable. Be transparent about unconfirmed service availability.
     message_lower = _text(message)
     printer_question = (
-        any(term in message_lower for term in ("impresora", "impresoras", "printer", "printers"))
+        any(term in message_lower for term in ("impresora", "impresoras", "impressora", "impressoras", "printer", "printers"))
         and any(term in message_lower for term in (
             "arregl", "arrgl", "repar", "servicio", "hacen", "tienen", "ofrecen",
             "pueden", "atienden", "trabajan", "disponible", "cuesta", "precio", "?"
         ))
     )
     if printer_question:
+        service_confirmed = _has_printer_service(context)
         if lang.startswith("pt"):
-            answer = "Posso orientar você com suporte técnico para impressoras, mas não tenho confirmação de que a BiteFixes ofereça reparo de impressoras. Qual é a marca e o modelo, e qual problema ela apresenta?"
+            answer = (
+                "Sim. A BiteFixes oferece reparo e manutenção de impressoras. Para orientar você corretamente, qual é a marca, o modelo e o problema ou código de erro apresentado?"
+                if service_confirmed else
+                "Posso orientar você com suporte técnico para impressoras, mas não tenho confirmação de que a BiteFixes ofereça reparo. Qual é a marca e o modelo, e qual problema ela apresenta?"
+            )
         elif lang.startswith("en"):
-            answer = "I can help troubleshoot printer issues, but I can't confirm that BiteFixes currently offers printer repairs. What are the brand and model, and what problem are you experiencing?"
+            answer = (
+                "Yes. BiteFixes offers printer repair and maintenance. To guide you correctly, what are the brand, model, and problem or error code?"
+                if service_confirmed else
+                "I can help troubleshoot printer issues, but I can't confirm that BiteFixes currently offers printer repairs. What are the brand and model, and what problem are you experiencing?"
+            )
         else:
-            answer = "Puedo orientarte con soporte técnico de impresoras, pero no tengo confirmado que BiteFixes ofrezca reparación de impresoras. ¿Qué marca y modelo tienes y qué problema presenta?"
+            answer = (
+                "Sí. BiteFixes ofrece reparación y mantenimiento de impresoras. Para orientarte correctamente, ¿qué marca, modelo y problema o código de error presenta?"
+                if service_confirmed else
+                "Puedo orientarte con soporte técnico de impresoras, pero no tengo confirmado que BiteFixes ofrezca reparación de impresoras. ¿Qué marca y modelo tienes y qué problema presenta?"
+            )
         return {"answer": answer, "provider": "bitey-core-local", "mode": "service_availability_fallback", "business_context_applied": True}
 
 
