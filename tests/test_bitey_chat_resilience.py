@@ -93,3 +93,10 @@ def test_ai_turn_continues_when_customer_persistence_is_unavailable(monkeypatch)
     assert result["customer_id"] is None
     assert result["continuity_available"] is False
     assert result["learning_status"]["linked"] is False
+
+
+
+def test_portuguese_printer_question_is_business_relevant():
+    from app.services.decision_engine_v29 import _business_context_relevant
+
+    assert _business_context_relevant("Vocês consertam impressoras?", {}, {}, {})
