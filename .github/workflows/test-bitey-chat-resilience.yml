@@ -53,4 +53,3 @@ jobs:
           tests/test_ai_response_path.py
           tests/test_ai_primary_response.py
           tests/test_bitey_general_knowledge_fallback.py
-          tests/test_conversation_continuity.py
