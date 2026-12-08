@@ -1,11 +1,21 @@
 name: Test Bitey Chat Resilience
 
 on:
+  push:
+    branches: [fix/bitey-intelligent-chat-resilience-2026-12]
+    paths:
+      - "app/services/bitey_gateway.py"
+      - "app/services/company_service.py"
+      - "app/services/company_people_service.py"
+      - "app/services/decision_engine_v29.py"
+      - "tests/test_bitey_chat_resilience.py"
+      - ".github/workflows/test-bitey-chat-resilience.yml"
   pull_request:
     branches: [main]
     paths:
       - "app/services/bitey_gateway.py"
       - "app/services/company_service.py"
+      - "app/services/company_people_service.py"
       - "app/services/decision_engine_v29.py"
       - "tests/test_bitey_chat_resilience.py"
       - ".github/workflows/test-bitey-chat-resilience.yml"
