@@ -85,6 +85,9 @@ def build_company_people_context(company_id: int, *, active_only: bool = True) -
 
     context = []
     for person in people:
+        # Only explicitly authorized people may enter the AI-facing context.
+        if not bool(person.get("ai_context_authority")):
+            continue
         roles = [
             {
                 "code": role.get("role_code"),
