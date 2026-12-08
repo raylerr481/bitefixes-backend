@@ -8,6 +8,7 @@ on:
       - "app/services/company_service.py"
       - "app/services/company_people_service.py"
       - "app/services/decision_engine_v29.py"
+      - "app/ai/bitey_core_fallback.py"
       - "tests/test_bitey_chat_resilience.py"
       - ".github/workflows/test-bitey-chat-resilience.yml"
   pull_request:
@@ -17,6 +18,7 @@ on:
       - "app/services/company_service.py"
       - "app/services/company_people_service.py"
       - "app/services/decision_engine_v29.py"
+      - "app/ai/bitey_core_fallback.py"
       - "tests/test_bitey_chat_resilience.py"
       - ".github/workflows/test-bitey-chat-resilience.yml"
   workflow_dispatch:
@@ -52,4 +54,5 @@ jobs:
           tests/test_chat_contract.py
           tests/test_ai_response_path.py
           tests/test_ai_primary_response.py
+          tests/test_bitey_general_knowledge_fallback.py
           tests/test_bitey_general_knowledge_fallback.py
