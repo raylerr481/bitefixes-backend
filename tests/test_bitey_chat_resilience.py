@@ -100,3 +100,24 @@ def test_portuguese_printer_question_is_business_relevant():
     from app.services.decision_engine_v29 import _business_context_relevant
 
     assert _business_context_relevant("Vocês consertam impressoras?", {}, {}, {})
+
+
+def test_portuguese_printer_fallback_uses_authoritative_service_catalog():
+    from app.ai.bitey_core_fallback import fallback_answer
+
+    result = fallback_answer(
+        "Vocês consertam impressoras?",
+        language="pt-BR",
+        context={"services": [{"name": "Printer repair and maintenance"}]},
+    )
+    assert result is not None
+    assert "oferece reparo e manutenção" in result["answer"]
+    assert "não tenho confirmação" not in result["answer"]
+
+
+def test_portuguese_printer_fallback_does_not_invent_service_availability():
+    from app.ai.bitey_core_fallback import fallback_answer
+
+    result = fallback_answer("Vocês consertam impressoras?", language="pt-BR")
+    assert result is not None
+    assert "não tenho confirmação" in result["answer"]
