@@ -142,7 +142,7 @@ def _apply_contextual_opportunities(context: Dict[str, Any], message: str, *, co
 def _business_context_relevant(message: str, context: Dict[str, Any], intent: Dict[str, Any], memory: Dict[str, Any]) -> bool:
     """Gate enterprise context; general Web questions stay general."""
     m = str(message or "").lower()
-    markers = ("bitefix", "ticket", "cliente", "servicio", "presupuesto", "cotización", "cotizacion", "repar", "instal", "impresora", "computadora", "ordenador", "pc", "laptop", "cctv", "cámara", "camara", "wifi", "red", "celular", "móvil", "movil")
+    markers = ("bitefix", "ticket", "cliente", "servicio", "presupuesto", "cotización", "cotizacion", "repar", "instal", "impresora", "impresoras", "impressora", "impressoras", "printer", "printers", "computadora", "computador", "ordenador", "notebook", "pc", "laptop", "cctv", "cámara", "camara", "wifi", "red", "celular", "móvil", "movil")
     explicit = bool(intent.get("service_id") or memory.get("last_service") or context.get("active_problem") or context.get("problem"))
     return explicit or any(x in m for x in markers)
 
